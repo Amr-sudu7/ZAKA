@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Schedule - ZAKA Project</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="navbar-container"></div>
+
+  <div class="container">
+    <div class="schedule-page">
+      <div class="schedule-header">
+        <h1>📅 My Schedule</h1>
+      </div>
+
+      <div id="student-schedule" style="display:none;">
+        <div class="schedule-container">
+          <div class="week-view">
+            <h2>This Week</h2>
+            <div class="schedule-grid">
+              <div class="schedule-day">
+                <h3>Monday</h3>
+                <div class="schedule-items">
+                  <div class="schedule-item">
+                    <span class="time">09:00 - 10:30</span>
+                    <span class="subject">Mathematics</span>
+                  </div>
+                  <div class="schedule-item">
+                    <span class="time">10:45 - 11:30</span>
+                    <span class="subject">English</span>
+                  </div>
+                  <div class="schedule-item">
+                    <span class="time">11:45 - 13:00</span>
+                    <span class="subject">Science</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="schedule-day">
+                <h3>Tuesday</h3>
+                <div class="schedule-items">
+                  <div class="schedule-item">
+                    <span class="time">09:00 - 10:30</span>
+                    <span class="subject">Physics</span>
+                  </div>
+                  <div class="schedule-item">
+                    <span class="time">10:45 - 12:00</span>
+                    <span class="subject">History</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="schedule-day">
+                <h3>Wednesday</h3>
+                <div class="schedule-items">
+                  <div class="schedule-item">
+                    <span class="time">09:00 - 10:30</span>
+                    <span class="subject">Chemistry</span>
+                  </div>
+                  <div class="schedule-item">
+                    <span class="time">10:45 - 11:30</span>
+                    <span class="subject">PE</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="schedule-day">
+                <h3>Thursday</h3>
+                <div class="schedule-items">
+                  <div class="schedule-item">
+                    <span class="time">09:00 - 10:30</span>
+                    <span class="subject">Art</span>
+                  </div>
+                  <div class="schedule-item">
+                    <span class="time">10:45 - 12:00</span>
+                    <span class="subject">Biology</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="schedule-day">
+                <h3>Friday</h3>
+                <div class="schedule-items">
+                  <div class="schedule-item">
+                    <span class="time">09:00 - 10:30</span>
+                    <span class="subject">Computer Science</span>
+                  </div>
+                  <div class="schedule-item">
+                    <span class="time">10:45 - 12:00</span>
+                    <span class="subject">Music</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="course-schedule">
+            <h2>Your Enrolled Courses</h2>
+            <div id="enrolled-courses-list" class="courses-list">
+              <p>No courses enrolled yet.</p>
+            </div>
+          </div>
+
+          <div class="upcoming-events">
+            <h2>Upcoming Events</h2>
+            <div id="events-list" class="events-list">
+              <div class="event">
+                <span class="event-date">2024-01-15</span>
+                <span class="event-title">Mid-Semester Exam</span>
+              </div>
+              <div class="event">
+                <span class="event-date">2024-01-20</span>
+                <span class="event-title">Sports Day</span>
+              </div>
+              <div class="event">
+                <span class="event-date">2024-02-14</span>
+                <span class="event-title">Science Fair</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="teacher-schedule" style="display:none;">
+        <div class="schedule-container">
+          <div class="class-schedule">
+            <h2>Your Teaching Schedule</h2>
+            <div id="teaching-schedule-list" class="teaching-schedule">
+              <div class="teach-item">
+                <strong>Class:</strong> Grade 10 - Mathematics
+                <p>Monday, Wednesday, Friday: 09:00 - 10:30</p>
+              </div>
+              <div class="teach-item">
+                <strong>Class:</strong> Grade 9 - Algebra
+                <p>Tuesday, Thursday: 10:45 - 12:00</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="admin-schedule" style="display:none;">
+        <div class="schedule-container">
+          <h2>School Calendar</h2>
+          <p>School holidays and important dates:</p>
+          <div id="school-calendar" class="school-calendar">
+            <div class="calendar-event">
+              <strong>Mid-Semester Exam:</strong> January 15 - January 31
+            </div>
+            <div class="calendar-event">
+              <strong>Spring Break:</strong> March 1 - March 15
+            </div>
+            <div class="calendar-event">
+              <strong>Final Exam:</strong> May 1 - May 31
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Load navbar
+    fetch('navbar.html')
+      .then(response => response.text())
+      .then(html => {
+        document.getElementById('navbar-container').innerHTML = html;
+        initializeLanguage();
+        initializeTheme();
+        updatePageLanguage();
+      });
+
+    function initializeTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-theme');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark-theme');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentUser = localStorage.getItem('currentUser');
+      if (!currentUser) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const user = JSON.parse(currentUser);
+
+      // Show role-specific schedule
+      if (user.role === 'student') {
+        document.getElementById('student-schedule').style.display = 'block';
+        loadStudentCourses(user.id);
+      } else if (user.role === 'teacher') {
+        document.getElementById('teacher-schedule').style.display = 'block';
+      } else if (user.role === 'admin') {
+        document.getElementById('admin-schedule').style.display = 'block';
+      } else {
+        window.location.href = 'dashboard.html';
+      }
+    });
+
+    function loadStudentCourses(studentId) {
+      const courses = JSON.parse(localStorage.getItem('courses')) || [];
+      const enrolledCourses = courses.filter(course => 
+        course.students && course.students.includes(studentId)
+      );
+
+      const coursesList = document.getElementById('enrolled-courses-list');
+      if (enrolledCourses.length === 0) {
+        coursesList.innerHTML = '<p>No courses enrolled yet. <a href="courses.html">Browse courses</a></p>';
+      } else {
+        coursesList.innerHTML = enrolledCourses.map(course => `
+          <div class="course-item">
+            <h3>${course.name}</h3>
+            <p><strong>Code:</strong> ${course.code}</p>
+            <p><strong>Description:</strong> ${course.description || 'No description'}</p>
+          </div>
+        `).join('');
+      }
+    }
+  </script>
+
+  <style>
+    .schedule-container {
+      display: grid;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .schedule-day {
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      padding: 20px;
+      border-left: 4px solid var(--color-primary);
+    }
+
+    .schedule-day h3 {
+      color: var(--color-primary);
+      margin-bottom: 15px;
+    }
+
+    .schedule-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .schedule-item {
+      background: var(--bg-primary);
+      padding: 10px;
+      border-radius: 6px;
+      border-left: 3px solid var(--color-info);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .schedule-item .time {
+      font-size: 12px;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .schedule-item .subject {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .course-schedule, .upcoming-events {
+      background: var(--bg-secondary);
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    .courses-list, .events-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .course-item {
+      background: var(--bg-primary);
+      padding: 15px;
+      border-radius: 6px;
+      border-left: 4px solid var(--color-success);
+    }
+
+    .event {
+      display: flex;
+      gap: 15px;
+      padding: 10px;
+      background: var(--bg-primary);
+      border-radius: 6px;
+      align-items: center;
+    }
+
+    .event-date {
+      background: var(--color-warning);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .event-title {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .teach-item {
+      background: var(--bg-primary);
+      padding: 15px;
+      border-radius: 6px;
+      border-left: 4px solid var(--color-info);
+      margin-bottom: 15px;
+    }
+
+    .school-calendar {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .calendar-event {
+      background: var(--bg-secondary);
+      padding: 15px;
+      border-radius: 6px;
+      border-left: 4px solid var(--color-primary);
+      color: var(--text-primary);
+    }
+  </style>
+</body>
+</html>

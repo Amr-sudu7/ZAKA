@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Language Toggle Test</title>
+</head>
+<body>
+  <h1>Language Toggle Test</h1>
+  <button onclick="toggleLanguage()">Toggle Language</button>
+  <button onclick="checkStorage()">Check Storage</button>
+  <button onclick="clearStorage()">Clear Storage</button>
+  
+  <div id="output" style="margin-top: 20px; padding: 20px; background: var(--bg-secondary);">
+    <p>Open DevTools Console to see logs</p>
+  </div>
+
+  <script>
+    function toggleLanguage() {
+      const current = localStorage.getItem('language') || 'en';
+      const newLang = current === 'en' ? 'ar' : 'en';
+      localStorage.setItem('language', newLang);
+      checkStorage();
+    }
+
+    function checkStorage() {
+      const stored = localStorage.getItem('language');
+      const output = document.getElementById('output');
+      output.innerHTML = '<p><strong>localStorage language value:</strong> ' + stored + '</p>';
+      console.log('Current localStorage language:', stored);
+      console.log('All localStorage:', localStorage);
+    }
+
+    function clearStorage() {
+      localStorage.clear();
+      checkStorage();
+    }
+
+    // Check on page load
+    window.addEventListener('load', checkStorage);
+  </script>
+</body>
+</html>

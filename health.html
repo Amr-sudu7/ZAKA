@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Records - ZAKA Project</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="navbar-container"></div>
+
+  <div class="container">
+    <div class="health-page">
+      <div class="health-header">
+        <h1>🏥 Health Records</h1>
+      </div>
+
+      <!-- Student View -->
+      <div id="student-health" style="display:none;">
+        <div class="health-container">
+          <div class="health-card">
+            <h2>My Health Information</h2>
+            <div id="student-health-info" class="health-info">
+              <p>No health records on file.</p>
+            </div>
+            <button id="request-doctor-btn" class="btn btn-primary">Request Doctor Appointment</button>
+          </div>
+
+          <div class="health-card">
+            <h2>Medical History</h2>
+            <div id="medical-history" class="medical-history">
+              <p>No previous medical records.</p>
+            </div>
+          </div>
+
+          <div class="health-card">
+            <h2>Vaccinations</h2>
+            <div id="vaccinations" class="vaccinations-list">
+              <p>No vaccination records.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor/Nurse View -->
+      <div id="healthcare-staff" style="display:none;">
+        <div class="health-admin-container">
+          <div class="health-card">
+            <h2>Add/Update Student Health Record</h2>
+            <form id="health-record-form">
+              <div class="form-group">
+                <label for="student-select">Select Student</label>
+                <select id="student-select" required>
+                  <option value="">Choose a student...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="blood-type">Blood Type</label>
+                <select id="blood-type">
+                  <option value="">Not Specified</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="allergies">Allergies</label>
+                <textarea id="allergies" placeholder="List any known allergies..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="medical-notes">Medical Notes</label>
+                <textarea id="medical-notes" placeholder="Any important medical information..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="vaccinations-input">Vaccinations (comma-separated)</label>
+                <textarea id="vaccinations-input" placeholder="e.g., COVID-19, Polio, Measles..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Save Health Record</button>
+            </form>
+          </div>
+
+          <div class="health-card">
+            <h2>Students List</h2>
+            <div id="students-health-list" class="students-list">
+              <p>Loading students...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Load navbar
+    fetch('navbar.html')
+      .then(response => response.text())
+      .then(html => {
+        document.getElementById('navbar-container').innerHTML = html;
+        initializeLanguage();
+        initializeTheme();
+        updatePageLanguage();
+      });
+
+    function initializeTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-theme');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark-theme');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+      
+      if (!currentUser) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      if (currentUser.role === 'student') {
+        document.getElementById('student-health').style.display = 'block';
+        loadStudentHealthInfo(currentUser.id);
+      } else if (currentUser.role === 'doctor' || currentUser.role === 'nurse') {
+        document.getElementById('healthcare-staff').style.display = 'block';
+        loadHealthStaffInterface();
+      } else {
+        window.location.href = 'dashboard.html';
+      }
+    });
+
+    function loadStudentHealthInfo(studentId) {
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+      const student = users.find(u => u.id === studentId);
+      
+      if (student && student.health_info) {
+        const info = student.health_info;
+        document.getElementById('student-health-info').innerHTML = `
+          <div class="health-detail">
+            <p><strong>Blood Type:</strong> ${info.blood_type || 'Not specified'}</p>
+            <p><strong>Allergies:</strong> ${info.allergies || 'None known'}</p>
+            <p><strong>Medical Notes:</strong> ${info.medical_notes || 'None'}</p>
+          </div>
+        `;
+        
+        if (info.vaccinations) {
+          document.getElementById('vaccinations').innerHTML = info.vaccinations
+            .split(',')
+            .map(v => `<div class="vaccination-item">${v.trim()}</div>`)
+            .join('');
+        }
+      }
+    }
+
+    function loadHealthStaffInterface() {
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+      const students = users.filter(u => u.role === 'student' && u.status === 'approved');
+      
+      const studentSelect = document.getElementById('student-select');
+      students.forEach(student => {
+        const option = document.createElement('option');
+        option.value = student.id;
+        option.textContent = student.name;
+        studentSelect.appendChild(option);
+      });
+
+      // Load students list
+      const studentsList = document.getElementById('students-health-list');
+      if (students.length === 0) {
+        studentsList.innerHTML = '<p>No students found.</p>';
+      } else {
+        studentsList.innerHTML = students.map(student => `
+          <div class="student-health-item">
+            <h3>${student.name}</h3>
+            <p>Email: ${student.email}</p>
+            <p>Status: ${student.health_info ? '📋 Has health record' : '⚠️ No health record'}</p>
+          </div>
+        `).join('');
+      }
+
+      // Form submission
+      document.getElementById('health-record-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const studentId = parseInt(document.getElementById('student-select').value);
+        const bloodType = document.getElementById('blood-type').value;
+        const allergies = document.getElementById('allergies').value;
+        const medicalNotes = document.getElementById('medical-notes').value;
+        const vaccinations = document.getElementById('vaccinations-input').value;
+
+        if (!studentId) {
+          showSuccessMessage('Please select a student');
+          return;
+        }
+
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        const health_info = {
+          blood_type: bloodType,
+          allergies: allergies,
+          medical_notes: medicalNotes,
+          vaccinations: vaccinations,
+          updated_at: new Date().toISOString(),
+          created_by: currentUser.name,
+          nurse_id: currentUser.id
+        };
+
+        // Update user health info
+        const student = users.find(u => u.id === studentId);
+        if (student) {
+          student.health_info = health_info;
+          localStorage.setItem('users', JSON.stringify(users));
+          
+          // Also store in health records array
+          let healthRecords = JSON.parse(localStorage.getItem('health_records')) || [];
+          const newRecord = {
+            id: Date.now(),
+            student_id: studentId,
+            student_name: student.name,
+            ...health_info
+          };
+          healthRecords.push(newRecord);
+          localStorage.setItem('health_records', JSON.stringify(healthRecords));
+          
+          showSuccessMessage('✓ Health record saved successfully!');
+          this.reset();
+          loadHealthStaffInterface();
+        }
+      });
+    }
+  </script>
+
+  <style>
+    .health-page {
+      color: var(--text-primary);
+    }
+
+    .health-header h1 {
+      color: var(--text-primary);
+    }
+
+    .health-container, .health-admin-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+
+    .health-card {
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      padding: 25px;
+      box-shadow: var(--shadow-sm);
+      border-left: 4px solid var(--color-primary);
+    }
+
+    .health-card h2 {
+      color: var(--text-primary);
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+
+    .health-info {
+      background: var(--bg-primary);
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+
+    .health-detail {
+      color: var(--text-primary);
+      line-height: 1.8;
+    }
+
+    .health-detail p {
+      margin-bottom: 10px;
+    }
+
+    .medical-history, .vaccinations-list {
+      background: var(--bg-primary);
+      padding: 15px;
+      border-radius: 6px;
+      min-height: 80px;
+    }
+
+    .vaccination-item {
+      background: var(--color-success);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 4px;
+      display: inline-block;
+      margin: 5px 5px 5px 0;
+      font-size: 13px;
+    }
+
+    .student-health-item {
+      background: var(--bg-primary);
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      border-left: 4px solid var(--color-info);
+    }
+
+    .student-health-item h3 {
+      margin: 0 0 8px 0;
+      color: var(--text-primary);
+    }
+
+    .student-health-item p {
+      margin: 5px 0;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .students-list {
+      background: var(--bg-primary);
+      padding: 15px;
+      border-radius: 6px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    #health-record-form {
+      background: var(--bg-primary);
+      padding: 20px;
+      border-radius: 6px;
+    }
+
+    .btn {
+      margin-top: 10px;
+    }
+  </style>
+</body>
+</html>

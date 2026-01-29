@@ -1,0 +1,23 @@
+<nav class="navbar" id="navbar">
+  <div class="navbar-content">
+    <div class="navbar-brand">
+      <img src="zaka-logo-removebg-preview.png" alt="ZAKA" style="width:40px; height:40px; object-fit:contain;">
+      ZAKA Project
+    </div>
+    <ul class="navbar-menu">
+      <li><a href="index.html" data-i18n="home">Home</a></li>
+      <li id="dashboardLink" style="display:none;"><a href="dashboard.html" data-i18n="dashboard">Dashboard</a></li>
+      <li id="adminLink" style="display:none;"><a href="admin.html" data-i18n="admin_panel">Admin Panel</a></li>
+      <li id="teacherLink" style="display:none;"><a href="teacher.html" data-i18n="courses">My Course</a></li>
+      <li id="coursesLink" style="display:none;"><a href="courses.html" data-i18n="courses">Courses</a></li>
+      <li id="scheduleLink" style="display:none;"><a href="schedule.html" data-i18n="schedule">Schedule</a></li>
+      <li id="healthLink" style="display:none;"><a href="health.html" data-i18n="health">Health</a></li>
+      <li id="nurseReportsLink" style="display:none;"><a href="nurse-reports.html">👩‍⚕️ My Reports</a></li>
+      <li id="driverDashLink" style="display:none;"><a href="driver-dashboard.html">🚌 My Pickups</a></li>
+      <li id="logoutBtn"><button class="logout-btn" onclick="logout()" data-i18n="logout">🚪 Logout</button></li>
+      <li><button class="language-toggle" onclick="window.toggleLanguage()" id="languageToggle">EN/العربية</button></li>
+      <li><button class="theme-toggle" onclick="window.toggleTheme()" id="themeToggle"></button></li>
+    </ul>
+  </div>
+</nav>
+<!-- All functions are defined in script.js: toggleLanguage(), toggleTheme(), updateNavbar(), logout() -->

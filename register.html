@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - ZAKA Project</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="navbar-container"></div>
+
+  <div class="auth-container">
+    <div class="form-box">
+      <img src="zaka-logo-removebg-preview.png" alt="ZAKA Project" style="width:80px; height:80px; margin:0 auto 20px; display:block; object-fit:contain;">
+      <h1 data-i18n="register">Register to ZAKA Project</h1>
+      <p style="color: var(--text-primary); margin-bottom: 20px; font-size: 14px; text-align: center;">Create an account. You'll be active after admin approval.</p>
+      <form id="register-form">
+        <div class="form-group">
+          <label for="register-name" data-i18n="full_name">Full Name</label>
+          <input 
+            type="text" 
+            id="register-name" 
+            placeholder="Enter your full name"
+            required
+          >
+          <div class="error-message" id="register-name-error"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="register-role" data-i18n="select_role">Select Your Role</label>
+          <select id="register-role" required>
+            <option value="">-- Select Role --</option>
+            <option value="student">👨‍🎓 Student</option>
+            <option value="teacher">👨‍🏫 Teacher</option>
+            <option value="nurse">👩‍⚕️ Nurse</option>
+            <option value="bus_driver">🚌 Bus Driver</option>
+          </select>
+          <div class="error-message" id="register-role-error"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="register-email" data-i18n="email">Email Address</label>
+          <input 
+            type="email" 
+            id="register-email" 
+            placeholder="your.email@school.edu"
+            required
+          >
+          <div class="error-message" id="register-email-error"></div>
+        </div>
+
+        <div class="form-group" id="location-group" style="display:none;">
+          <label for="register-location" data-i18n="location">Location (Optional)</label>
+          <input 
+            type="text" 
+            id="register-location" 
+            placeholder="Your location"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="register-password" data-i18n="password">Password</label>
+          <input 
+            type="password" 
+            id="register-password" 
+            placeholder="Enter a strong password"
+            required
+          >
+          <div class="error-message" id="register-password-error"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="register-confirm-password" data-i18n="confirm_password">Confirm Password</label>
+          <input 
+            type="password" 
+            id="register-confirm-password" 
+            placeholder="Confirm your password"
+            required
+          >
+          <div class="error-message" id="register-confirm-password-error"></div>
+        </div>
+
+        <button type="submit" data-i18n="register">Create Account</button>
+      </form>
+
+      <div class="auth-footer">
+        <p>Already have an account?</p>
+        <a href="login.html" data-i18n="login">Login here</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Load navbar
+    fetch('navbar.html')
+      .then(response => response.text())
+      .then(html => {
+        document.getElementById('navbar-container').innerHTML = html;
+        initializeLanguage();
+        initializeTheme();
+        updatePageLanguage();
+      });
+
+    function initializeTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-theme');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark-theme');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentUser = localStorage.getItem('currentUser');
+      if (currentUser) {
+        window.location.href = 'dashboard.html';
+      }
+
+      const registerForm = document.getElementById('register-form');
+      const roleSelect = document.getElementById('register-role');
+      const locationGroup = document.getElementById('location-group');
+
+      // Show/hide location field based on role
+      roleSelect.addEventListener('change', function() {
+        if (this.value === 'bus_driver') {
+          locationGroup.style.display = 'block';
+        } else {
+          locationGroup.style.display = 'none';
+        }
+      });
+
+      registerForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const name = document.getElementById('register-name').value.trim();
+        const role = document.getElementById('register-role').value;
+        const email = document.getElementById('register-email').value.trim();
+        const password = document.getElementById('register-password').value;
+        const confirmPassword = document.getElementById('register-confirm-password').value;
+        const location = document.getElementById('register-location').value.trim();
+        
+        clearErrorMessages('register');
+        
+        // Validation
+        if (!name) {
+          showError('register-name-error', 'Name is required');
+          return;
+        }
+        
+        if (name.length < 2) {
+          showError('register-name-error', 'Name must be at least 2 characters');
+          return;
+        }
+        
+        if (!role) {
+          showError('register-role-error', 'Please select a role');
+          return;
+        }
+        
+        if (!email) {
+          showError('register-email-error', 'Email is required');
+          return;
+        }
+        
+        if (!isValidEmail(email)) {
+          showError('register-email-error', 'Invalid email format');
+          return;
+        }
+        
+        if (!password) {
+          showError('register-password-error', 'Password is required');
+          return;
+        }
+        
+        if (password.length < 6) {
+          showError('register-password-error', 'Password must be at least 6 characters');
+          return;
+        }
+        
+        if (password !== confirmPassword) {
+          showError('register-confirm-password-error', 'Passwords do not match');
+          return;
+        }
+        
+        // Check if email already exists
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        if (users.some(u => u.email === email)) {
+          showError('register-email-error', 'Email already registered');
+          return;
+        }
+        
+        // Create new user
+        const newUser = {
+          id: Date.now(),
+          name: name,
+          email: email,
+          password: hashPassword(password),
+          role: role,
+          status: role === 'student' || role === 'nurse' || role === 'bus_driver' ? 'pending' : 'approved',
+          created_at: new Date().toISOString()
+        };
+        
+        if (role === 'bus_driver') {
+          newUser.location = location;
+        }
+        
+        users.push(newUser);
+        localStorage.setItem('users', JSON.stringify(users));
+        
+        // Show success message
+        showSuccessMessage('Registration successful! Waiting for admin approval.');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 2000);
+      });
+    });
+  </script>
+
+</body>
+</html>

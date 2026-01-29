@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - ZAKA Project</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="navbar-container"></div>
+
+  <div class="container">
+    <div id="dashboard-page" class="dashboard-page">
+      <div class="dashboard-header">
+        <h1>Welcome Back! 👋</h1>
+        <div class="role-badge-dashboard" id="role-badge"></div>
+      </div>
+
+      <div class="user-info">
+        <p><strong data-i18n="name">Name:</strong> <span id="user-name-info"></span></p>
+        <p><strong data-i18n="email">Email:</strong> <span id="user-email"></span></p>
+        <p><strong data-i18n="role">Role:</strong> <span id="user-role" class="role-badge"></span></p>
+        <p id="location-info" style="display:none;"><strong>Location:</strong> <span id="location-text"></span></p>
+      </div>
+
+      <div id="admin-section" class="admin-section-dashboard hidden">
+        <h2 data-i18n="admin">Admin Dashboard</h2>
+        <a href="admin.html" class="admin-panel-btn" data-i18n="admin_panel">Go to Admin Panel</a>
+      </div>
+
+      <div id="teacher-section" class="teacher-section-dashboard hidden">
+        <h2 data-i18n="teacher">Teacher Dashboard</h2>
+        <a href="teacher.html" class="teacher-btn" data-i18n="courses">Manage Your Course</a>
+      </div>
+
+      <div id="student-section" class="student-section-dashboard hidden">
+        <h2 data-i18n="dashboard">Student Dashboard</h2>
+        <a href="courses.html" class="student-courses-btn" data-i18n="available_courses">Browse & Join Courses</a>
+        <a href="schedule.html" class="student-schedule-btn" data-i18n="schedule">View Schedule</a>
+        <a href="health.html" class="student-health-btn" data-i18n="health">Health Records</a>
+      </div>
+
+      <div id="driver-section" class="driver-section-dashboard hidden">
+        <h2>🚌 Bus Driver Dashboard</h2>
+        <a href="driver-dashboard.html" class="driver-btn">View Student Pickups</a>
+      </div>
+
+      <div id="nurse-section" class="nurse-section-dashboard hidden">
+        <h2>👩‍⚕️ Health Services</h2>
+        <a href="nurse-reports.html" class="nurse-btn">View My Reports</a>
+        <a href="health.html" class="health-btn">Manage Health Records</a>
+      </div>
+
+      <div id="health-section" class="health-section-dashboard hidden">
+        <h2 data-i18n="health">Health Services</h2>
+        <a href="health.html" class="health-btn" data-i18n="health_records">Manage Health Records</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Load navbar
+    fetch('navbar.html')
+      .then(response => response.text())
+      .then(html => {
+        document.getElementById('navbar-container').innerHTML = html;
+        initializeLanguage();
+        initializeTheme();
+        updatePageLanguage();
+        updateNavbar();
+      });
+
+    function initializeTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-theme');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark-theme');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+
+    function updateNavbar() {
+      const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+      if (!currentUser) return;
+      
+      const navLinks = {
+        'admin': 'adminLink',
+        'teacher': 'teacherLink',
+        'student': 'coursesLink',
+        'bus_driver': null,
+        'doctor': 'healthLink',
+        'nurse': 'healthLink'
+      };
+      
+      const linkId = navLinks[currentUser.role];
+      if (linkId) document.getElementById(linkId).style.display = 'block';
+    }
+
+    // Check if user is logged in, if not redirect to login
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentUser = localStorage.getItem('currentUser');
+      if (!currentUser) {
+        window.location.href = 'login.html';
+      } else {
+        const user = JSON.parse(currentUser);
+        document.getElementById('user-name-info').textContent = user.name;
+        document.getElementById('user-email').textContent = user.email;
+        document.getElementById('user-role').textContent = user.role.replace('_', ' ').toUpperCase();
+        
+        // Display location if available
+        if (user.location) {
+          document.getElementById('location-info').style.display = 'block';
+          document.getElementById('location-text').textContent = user.location;
+        }
+        
+        // Show role-specific sections
+        const roleBadge = document.getElementById('role-badge');
+        
+        if (user.role === 'admin') {
+          document.getElementById('admin-section').classList.remove('hidden');
+          roleBadge.innerHTML = '<span class="role-badge role-admin">👨‍💼 ADMIN</span>';
+        } else if (user.role === 'teacher') {
+          document.getElementById('teacher-section').classList.remove('hidden');
+          roleBadge.innerHTML = '<span class="role-badge role-teacher">👨‍🏫 TEACHER</span>';
+        } else if (user.role === 'student') {
+          document.getElementById('student-section').classList.remove('hidden');
+          roleBadge.innerHTML = '<span class="role-badge role-student">👨‍🎓 STUDENT</span>';
+        } else if (user.role === 'bus_driver') {
+          document.getElementById('driver-section').classList.remove('hidden');
+          roleBadge.innerHTML = '<span class="role-badge role-driver">🚌 BUS DRIVER</span>';
+        } else if (user.role === 'nurse') {
+          document.getElementById('nurse-section').classList.remove('hidden');
+          roleBadge.innerHTML = '<span class="role-badge role-health">👩‍⚕️ NURSE</span>';
+        } else if (user.role === 'doctor') {
+          document.getElementById('health-section').classList.remove('hidden');
+          roleBadge.innerHTML = '<span class="role-badge role-health">👨‍⚕️ DOCTOR</span>';
+        }
+
+        document.getElementById('logout-btn').addEventListener('click', function() {
+          localStorage.removeItem('currentUser');
+          window.location.href = 'index.html';
+        });
+      }
+    });
+  </script>
+</body>
+</html>

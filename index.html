@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZAKA Project - Educational Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="navbar-container"></div>
+  
+  <div class="container">
+    <div class="home-page">
+      <div class="home-hero">
+        <img src="zaka-logo-removebg-preview.png" alt="ZAKA Project" style="width:120px; height:120px; margin-bottom:20px; object-fit:contain;">
+        <h1 data-i18n="welcome">Welcome to ZAKA Project</h1>
+        <p>Your Complete Educational Management Platform</p>
+        <p class="hero-subtext">Connecting students, teachers, parents, and administrators</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🎓</div>
+          <h3 data-i18n="dashboard">Course Management</h3>
+          <p>Teachers can create and manage courses, while students can browse and join classes they're interested in</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">👨‍🏫</div>
+          <h3 data-i18n="teacher">Teacher Portal</h3>
+          <p>Manage student enrollments, track course progress, and communicate with students</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📚</div>
+          <h3 data-i18n="student">Student Hub</h3>
+          <p>Browse courses, view your schedule, and manage your academic journey</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">⚙️</div>
+          <h3 data-i18n="admin">Admin Control</h3>
+          <p>Complete control over users, courses, and system management</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📍</div>
+          <h3>Location Tracking</h3>
+          <p>Students can share their location for safety and transportation coordination</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🏥</div>
+          <h3 data-i18n="health">Health Records</h3>
+          <p>Manage student health information with dedicated doctor and nurse roles</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🚌</div>
+          <h3>Bus Management</h3>
+          <p>Bus drivers can view assigned students and optimize routes</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📅</div>
+          <h3 data-i18n="schedule">Schedule & Timeline</h3>
+          <p>View your personalized schedule with classes, events, and activities</p>
+        </div>
+      </div>
+
+      <div class="cta-section">
+        <h2>Get Started Today</h2>
+        <p>Join thousands of students and educators on ZAKA Project</p>
+        <div class="cta-buttons">
+          <a href="login.html" class="btn btn-primary" data-i18n="login">Login</a>
+          <a href="register.html" class="btn btn-secondary" data-i18n="register">Register as Student</a>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <p>&copy; 2024 ZAKA Project. All rights reserved.</p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Load and initialize navbar
+    document.addEventListener('DOMContentLoaded', function() {
+      fetch('navbar.html')
+        .then(response => response.text())
+        .then(html => {
+          document.getElementById('navbar-container').innerHTML = html;
+          initializeLanguage();
+          initializeTheme();
+          updatePageLanguage();
+          updateNavbar();
+          
+          // Redirect if already logged in
+          const currentUser = localStorage.getItem('currentUser');
+          if (currentUser) {
+            window.location.href = 'dashboard.html';
+          }
+        });
+    });
+
+    function updateNavbar() {
+      const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+      if (!currentUser) {
+        document.getElementById('dashboardLink').style.display = 'none';
+        document.getElementById('logoutBtn').style.display = 'none';
+      }
+    }
+
+    function initializeTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-theme');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark-theme');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+  </script>
+</body>
+</html>

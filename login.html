@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - ZAKA Project</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="navbar-container"></div>
+
+  <div class="auth-container">
+    <div class="form-box">
+      <img src="zaka-logo-removebg-preview.png" alt="ZAKA Project" style="width:80px; height:80px; margin:0 auto 20px; display:block; object-fit:contain;">
+      <h1 data-i18n="login">Login to ZAKA Project</h1>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email" data-i18n="email">Email Address</label>
+          <input 
+            type="email" 
+            id="login-email" 
+            placeholder="your.email@school.edu"
+            required
+          >
+          <div class="error-message" id="login-email-error"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="login-password" data-i18n="password">Password</label>
+          <input 
+            type="password" 
+            id="login-password" 
+            placeholder="Enter your password"
+            required
+          >
+          <div class="error-message" id="login-password-error"></div>
+        </div>
+
+        <button type="submit" data-i18n="sign_in">Sign In</button>
+      </form>
+
+      <div class="auth-footer">
+        <p data-i18n="dont_have_account">Don't have an account?</p>
+        <a href="register.html" data-i18n="register">Register here</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Load navbar
+    fetch('navbar.html')
+      .then(response => response.text())
+      .then(html => {
+        document.getElementById('navbar-container').innerHTML = html;
+        initializeLanguage();
+        initializeTheme();
+        updatePageLanguage();
+      });
+
+    function initializeTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-theme');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark-theme');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentUser = localStorage.getItem('currentUser');
+      if (currentUser) {
+        window.location.href = 'dashboard.html';
+      }
+
+      const loginForm = document.getElementById('login-form');
+      
+      loginForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        
+        clearErrorMessages('login');
+        
+        // Validation
+        if (!email) {
+          showError('login-email-error', 'Email is required');
+          return;
+        }
+        
+        if (!password) {
+          showError('login-password-error', 'Password is required');
+          return;
+        }
+        
+        // Find user
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const user = users.find(u => u.email === email);
+        
+        if (!user) {
+          showError('login-email-error', 'Email not found');
+          return;
+        }
+        
+        // Check if user is approved (only for students)
+        if (user.role === 'student' && user.status !== 'approved') {
+          showError('login-email-error', 'Your account is pending admin approval. Please wait.');
+          return;
+        }
+        
+        if (user.password !== hashPassword(password)) {
+          showError('login-password-error', 'Incorrect password');
+          return;
+        }
+        
+        // Set as current user
+        localStorage.setItem('currentUser', JSON.stringify({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role
+        }));
+        
+        // Show success message and redirect
+        showSuccessMessage('Login successful! Welcome back!');
+        setTimeout(() => {
+          window.location.href = 'dashboard.html';
+        }, 800);
+      });
+    });
+  </script>
+
+</body>
+</html>

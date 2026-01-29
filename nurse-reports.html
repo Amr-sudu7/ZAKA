@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Reports - ZAKA Project</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="navbar-container"></div>
+
+  <div class="container">
+    <div class="reports-page">
+      <div class="reports-header">
+        <h1>👩‍⚕️ My Health Reports</h1>
+        <p>View and manage all health records you have created</p>
+      </div>
+
+      <div id="my-reports" class="reports-container">
+        <p style="text-align:center; padding: 40px;">Loading your health reports...</p>
+      </div>
+
+      <div class="reports-footer">
+        <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Load navbar
+    fetch('navbar.html')
+      .then(response => response.text())
+      .then(html => {
+        document.getElementById('navbar-container').innerHTML = html;
+        initializeLanguage();
+        initializeTheme();
+        updatePageLanguage();
+        updateNavbar();
+      });
+
+    function initializeTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-theme');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark-theme');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+
+    function updateNavbar() {
+      const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+      if (!currentUser || currentUser.role !== 'nurse') {
+        window.location.href = 'login.html';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentUser = localStorage.getItem('currentUser');
+      
+      if (!currentUser) {
+        window.location.href = 'login.html';
+        return;
+      }
+      
+      const user = JSON.parse(currentUser);
+      if (user.role !== 'nurse') {
+        alert('Access denied! Only nurses can access this page.');
+        window.location.href = 'dashboard.html';
+        return;
+      }
+
+      // Load nurse's health reports
+      function loadMyReports() {
+        const healthRecords = JSON.parse(localStorage.getItem('health_records')) || [];
+        const myReports = healthRecords.filter(record => record.nurse_id === user.id || record.created_by === user.name);
+        const reportsList = document.getElementById('my-reports');
+
+        if (myReports.length === 0) {
+          reportsList.innerHTML = '<div class="empty-state"><p>📋 You haven\'t created any health records yet.</p></div>';
+          return;
+        }
+
+        const cardsHTML = myReports.map((record, index) => `
+          <div class="report-card">
+            <div class="report-card-header">
+              <div class="student-info">
+                <h3>👤 ${record.student_name || 'Unknown Student'}</h3>
+                <p class="record-date">Updated: ${new Date(record.updated_at).toLocaleDateString()}</p>
+              </div>
+              <button class="edit-btn" onclick="editReport(${index})">✏️ Edit</button>
+            </div>
+            
+            <div class="report-card-body">
+              <div class="report-field">
+                <label>🩸 Blood Type</label>
+                <p>${record.blood_type || 'Not Specified'}</p>
+              </div>
+              
+              <div class="report-field">
+                <label>⚠️ Allergies</label>
+                <p>${record.allergies || 'None Reported'}</p>
+              </div>
+              
+              <div class="report-field">
+                <label>📝 Medical Notes</label>
+                <p>${record.medical_notes || 'No additional notes'}</p>
+              </div>
+              
+              <div class="report-field">
+                <label>💉 Vaccinations</label>
+                <p>${record.vaccinations || 'Not Specified'}</p>
+              </div>
+              
+              <div class="report-field">
+                <label>👤 Student ID</label>
+                <p>${record.student_id || 'N/A'}</p>
+              </div>
+            </div>
+            
+            <div class="report-card-footer">
+              <button class="delete-btn" onclick="deleteReport(${record.id})">🗑️ Delete</button>
+            </div>
+          </div>
+        `).join('');
+
+        reportsList.innerHTML = `<div class="reports-grid">${cardsHTML}</div>`;
+      }
+
+      // Edit report function
+      window.editReport = function(index) {
+        const healthRecords = JSON.parse(localStorage.getItem('health_records')) || [];
+        const record = healthRecords[index];
+        
+        const newBloodType = prompt('Blood Type:', record.blood_type || '');
+        if (newBloodType === null) return;
+        
+        const newAllergies = prompt('Allergies:', record.allergies || '');
+        if (newAllergies === null) return;
+        
+        const newMedicalNotes = prompt('Medical Notes:', record.medical_notes || '');
+        if (newMedicalNotes === null) return;
+        
+        const newVaccinations = prompt('Vaccinations:', record.vaccinations || '');
+        if (newVaccinations === null) return;
+        
+        // Update record
+        healthRecords[index] = {
+          ...record,
+          blood_type: newBloodType,
+          allergies: newAllergies,
+          medical_notes: newMedicalNotes,
+          vaccinations: newVaccinations,
+          updated_at: new Date().toISOString()
+        };
+        
+        localStorage.setItem('health_records', JSON.stringify(healthRecords));
+        showSuccessMessage('✓ Health record updated successfully!');
+        loadMyReports();
+      };
+
+      // Delete report function
+      window.deleteReport = function(recordId) {
+        if (!confirm('Are you sure you want to delete this record? This action cannot be undone.')) {
+          return;
+        }
+        
+        let healthRecords = JSON.parse(localStorage.getItem('health_records')) || [];
+        healthRecords = healthRecords.filter(r => r.id !== recordId);
+        
+        localStorage.setItem('health_records', JSON.stringify(healthRecords));
+        showSuccessMessage('✓ Health record deleted successfully!');
+        loadMyReports();
+      };
+
+      // Load reports on page load
+      loadMyReports();
+    });
+  </script>
+</body>
+</html>

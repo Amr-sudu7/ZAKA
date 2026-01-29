@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Courses - ZAKA Project</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="navbar-container"></div>
+
+  <div class="container">
+    <div class="student-page">
+      <div class="student-header">
+        <h1>📚 My Courses</h1>
+        <p>View available courses and manage your enrollments</p>
+      </div>
+
+      <div class="student-content">
+        <!-- Enrolled Courses Section -->
+        <div class="student-section">
+          <h2>Enrolled Courses</h2>
+          <div id="enrolled-courses" class="courses-grid">
+            <p>No enrolled courses yet.</p>
+          </div>
+        </div>
+
+        <!-- Available Courses Section -->
+        <div class="student-section">
+          <h2>Available Courses</h2>
+          <div id="available-courses" class="courses-grid">
+            <p>Loading courses...</p>
+          </div>
+        </div>
+
+        <!-- Pending Requests Section -->
+        <div class="student-section full-width">
+          <h2>Pending Join Requests</h2>
+          <div id="pending-requests" class="requests-list">
+            <p>No pending requests.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="student-footer">
+        <a href="dashboard.html" class="back-btn">Back to Dashboard</a>
+        <button id="logout-student-btn" class="logout-btn">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentUser = localStorage.getItem('currentUser');
+      
+      if (!currentUser) {
+        window.location.href = 'login.html';
+      }
+      
+      const user = JSON.parse(currentUser);
+      if (user.role !== 'student') {
+        alert('Access denied! Only students can access this page.');
+        window.location.href = 'dashboard.html';
+      }
+
+      // Get enrolled courses
+      function getEnrolledCourses() {
+        const courses = JSON.parse(localStorage.getItem('courses')) || [];
+        return courses.filter(c => c.students.includes(user.id));
+      }
+
+      // Get available courses (not enrolled)
+      function getAvailableCourses() {
+        const courses = JSON.parse(localStorage.getItem('courses')) || [];
+        return courses.filter(c => !c.students.includes(user.id));
+      }
+
+      // Load enrolled courses
+      function loadEnrolledCourses() {
+        const enrolled = getEnrolledCourses();
+        const container = document.getElementById('enrolled-courses');
+
+        if (enrolled.length === 0) {
+          container.innerHTML = '<p>You are not enrolled in any courses yet.</p>';
+          return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        container.innerHTML = enrolled.map(course => {
+          const teacher = users.find(u => u.id == course.teacher_id);
+          return `
+            <div class="course-card enrolled">
+              <h3>${course.name}</h3>
+              <p class="course-code">${course.code}</p>
+              <p>${course.description}</p>
+              <p class="teacher-info">
+                <strong>Teacher:</strong> ${teacher ? teacher.name : 'Unassigned'}
+              </p>
+              <button class="leave-course-btn" data-course-id="${course.id}">Leave Course</button>
+            </div>
+          `;
+        }).join('');
+
+        // Leave course button
+        container.querySelectorAll('.leave-course-btn').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const courseId = parseInt(this.getAttribute('data-course-id'));
+            const courses = JSON.parse(localStorage.getItem('courses')) || [];
+            const course = courses.find(c => c.id == courseId);
+
+            if (course && confirm('Leave this course?')) {
+              const index = course.students.indexOf(user.id);
+              if (index > -1) {
+                course.students.splice(index, 1);
+                localStorage.setItem('courses', JSON.stringify(courses));
+                loadEnrolledCourses();
+                loadAvailableCourses();
+                showSuccessMessage('Left course successfully');
+              }
+            }
+          });
+        });
+      }
+
+      // Load available courses
+      function loadAvailableCourses() {
+        const available = getAvailableCourses();
+        const container = document.getElementById('available-courses');
+
+        if (available.length === 0) {
+          container.innerHTML = '<p>No courses available to join.</p>';
+          return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const requests = JSON.parse(localStorage.getItem('join_requests')) || [];
+
+        container.innerHTML = available.map(course => {
+          const teacher = users.find(u => u.id == course.teacher_id);
+          const hasRequest = requests.some(r => r.student_id == user.id && r.course_id == course.id && r.status === 'pending');
+
+          return `
+            <div class="course-card">
+              <h3>${course.name}</h3>
+              <p class="course-code">${course.code}</p>
+              <p>${course.description}</p>
+              <p class="teacher-info">
+                <strong>Teacher:</strong> ${teacher ? teacher.name : 'Unassigned'}
+              </p>
+              <p class="students-count">
+                <strong>Students:</strong> ${course.students.length}
+              </p>
+              ${hasRequest ? 
+                '<button class="request-btn" disabled>Request Pending</button>' :
+                `<button class="request-btn" data-course-id="${course.id}">Request to Join</button>`
+              }
+            </div>
+          `;
+        }).join('');
+
+        // Request button
+        container.querySelectorAll('.request-btn:not([disabled])').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const courseId = parseInt(this.getAttribute('data-course-id'));
+            const requests = JSON.parse(localStorage.getItem('join_requests')) || [];
+
+            // Check if request already exists
+            if (requests.some(r => r.student_id == user.id && r.course_id == courseId)) {
+              showSuccessMessage('You already have a pending request for this course');
+              return;
+            }
+
+            const newRequest = {
+              id: Date.now(),
+              student_id: user.id,
+              course_id: courseId,
+              status: 'pending',
+              requested_at: new Date().toISOString()
+            };
+
+            requests.push(newRequest);
+            localStorage.setItem('join_requests', JSON.stringify(requests));
+            loadAvailableCourses();
+            loadPendingRequests();
+            showSuccessMessage('Request sent! Please wait for teacher approval.');
+          });
+        });
+      }
+
+      // Load pending requests
+      function loadPendingRequests() {
+        const requests = JSON.parse(localStorage.getItem('join_requests')) || [];
+        const courses = JSON.parse(localStorage.getItem('courses')) || [];
+        const pendingRequests = requests.filter(r => r.student_id == user.id && r.status === 'pending');
+        const container = document.getElementById('pending-requests');
+
+        if (pendingRequests.length === 0) {
+          container.innerHTML = '<p>No pending requests.</p>';
+          return;
+        }
+
+        const table = `
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Requested</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${pendingRequests.map(req => {
+                const course = courses.find(c => c.id == req.course_id);
+                return `
+                  <tr>
+                    <td>${course ? course.name : 'Unknown'}</td>
+                    <td>${new Date(req.requested_at).toLocaleDateString()}</td>
+                    <td><span class="status-badge status-pending">PENDING</span></td>
+                    <td>
+                      <button class="cancel-req-btn" data-req-id="${req.id}">Cancel</button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+
+        container.innerHTML = table;
+
+        // Cancel request
+        container.querySelectorAll('.cancel-req-btn').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const requestId = parseInt(this.getAttribute('data-req-id'));
+            const requests = JSON.parse(localStorage.getItem('join_requests')) || [];
+            const index = requests.findIndex(r => r.id == requestId);
+
+            if (index > -1 && confirm('Cancel this request?')) {
+              requests.splice(index, 1);
+              localStorage.setItem('join_requests', JSON.stringify(requests));
+              loadPendingRequests();
+              loadAvailableCourses();
+              showSuccessMessage('Request cancelled');
+            }
+          });
+        });
+      }
+
+      // Logout
+      document.getElementById('logout-student-btn').addEventListener('click', function() {
+        localStorage.removeItem('currentUser');
+        showSuccessMessage('✓ Logged out successfully!');
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 1000);
+      });
+
+      // Initial load
+      loadEnrolledCourses();
+      loadAvailableCourses();
+      loadPendingRequests();
+    });
+
+    // Load navbar
+    fetch('navbar.html')
+      .then(response => response.text())
+      .then(html => {
+        document.getElementById('navbar-container').innerHTML = html;
+        initializeLanguage();
+        initializeTheme();
+        updatePageLanguage();
+      });
+
+    function initializeTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-theme');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark-theme');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+  </script>
+</body>
+</html>
